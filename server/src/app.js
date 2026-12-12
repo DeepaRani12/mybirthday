@@ -1,0 +1,30 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
+import jwt from 'jsonwebtoken';
+import photos from './routes/photos.js';
+import wishes from './routes/wishes.js';
+import {requireAdmin} from './middleware/auth.js';
+import {uploadDir} from './middleware/upload.js';
+import {errorHandler} from './middleware/errorHandler.js';
+
+export const app=express();
+app.disable('x-powered-by');
+app.use(helmet());
+const allowedOrigins=(process.env.CLIENT_URL||'http://localhost:5173').split(',').map(s=>s.trim());
+app.use(cors({origin(origin,cb){if(!origin||allowedOrigins.includes(origin))return cb(null,true);return cb(null,false)},methods:['GET','POST','DELETE'],allowedHeaders:['Content-Type','Authorization']}));
+app.use(express.json({limit:'20kb'}));
+const tooMany=(_req,res)=>res.status(429).json({message:'Too many requests. Try again later.'});
+app.use(rateLimit({windowMs:15*60*1000,limit:200,standardHeaders:true,legacyHeaders:false,handler:tooMany}));
+app.get('/api/health',(_req,res)=>res.json({ok:true}));
+app.post('/api/admin/login',rateLimit({windowMs:15*60*1000,limit:8,standardHeaders:true,legacyHeaders:false,handler:tooMany}), (req,res)=>{
+  if(!process.env.ADMIN_PASSWORD||!process.env.JWT_SECRET)return res.status(503).json({message:'Admin login is not configured'});
+  if(typeof req.body?.password!=='string'||req.body.password!==process.env.ADMIN_PASSWORD)return res.status(401).json({message:'Incorrect password'});
+  res.json({token:jwt.sign({role:'admin'},process.env.JWT_SECRET,{expiresIn:'12h'})});
+});
+app.use('/api/photos',photos);
+app.use('/api/wishes',wishes);
+app.use('/uploads',requireAdmin,express.static(uploadDir,{fallthrough:false,immutable:true,maxAge:'1h'}));
+app.use((_req,res)=>res.status(404).json({message:'Not found'}));
+app.use(errorHandler);

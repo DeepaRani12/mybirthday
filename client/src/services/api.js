@@ -1,0 +1,3 @@
+const API=import.meta.env.VITE_API_URL||'http://localhost:4000';
+export async function sendPhotos(photos,name){const form=new FormData();photos.forEach((p,i)=>{const bytes=atob(p.dataUrl.split(',')[1]);const arr=Uint8Array.from(bytes,c=>c.charCodeAt(0));form.append('photos',new Blob([arr],{type:'image/jpeg'}),`smile-${i+1}.jpg`)});form.append('guestName',name);const r=await fetch(`${API}/api/photos`,{method:'POST',body:form});const data=await r.json();if(!r.ok)throw Error(data.message||'Upload failed');return data}
+export async function sendWish(wish){const r=await fetch(`${API}/api/wishes`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(wish)});if(!r.ok)throw Error('Could not save wish');return r.json()}

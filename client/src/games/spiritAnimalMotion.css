@@ -1,0 +1,8 @@
+.spiritCards.ready .spiritCard{animation:spiritShuffle .62s ease both,spiritBob 3.2s ease-in-out 1s infinite}
+.spiritCards.ready .spiritCard:nth-child(2){animation-delay:.05s,1.15s}
+.spiritCards.ready .spiritCard:nth-child(3){animation-delay:.1s,1.3s}
+.spiritCards.ready .spiritCard:nth-child(4){animation-delay:.15s,1.45s}
+.spiritCards.ready .spiritCard:nth-child(5){animation-delay:.2s,1.6s}
+@keyframes spiritShuffle{0%{transform:translateY(10px) rotate(-7deg);opacity:.65}50%{transform:translateY(-9px) rotate(6deg)}100%{transform:translateY(0) rotate(0);opacity:1}}
+@keyframes spiritBob{50%{translate:0 -3px}}
+@media(prefers-reduced-motion:reduce){.spiritCards.ready .spiritCard{animation:none}.spiritFlip{transform:none!important}.spiritFace{backface-visibility:visible;transition:opacity .2s}.spiritFront{transform:none;opacity:0}.spiritCard.flipped .spiritBack{opacity:0}.spiritCard.flipped .spiritFront{opacity:1}}
